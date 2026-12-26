@@ -1,0 +1,97 @@
+$ cd ~/Documents/codyssey-ai-gitgen
+$ git init -b main
+Initialized empty Git repository in ~/Documents/codyssey-ai-gitgen/.git/
+
+$ git remote add origin https://github.com/ignim-H/codyssey-ai-gitgen.git
+
+$ git add -A
+
+$ git commit -m "Chore: 프로젝트 뼈대 - 오류·종료 코드, 기본 설정(모델·temperature·max_tokens, API 키 환경변수 이름)"
+[main (root-commit) d263755] Chore: 프로젝트 뼈대 - 오류·종료 코드, 기본 설정(모델·temperature·max_tokens, API 키 환경변수 이름)
+ 5 files changed, 141 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 gitgen/__init__.py
+ create mode 100644 gitgen/config.py
+ create mode 100644 gitgen/errors.py
+
+$ git push --force -u origin main
+To https://github.com/ignim-H/codyssey-ai-gitgen.git
+ + 5faa109...d263755 main -> main (forced update)
+branch 'main' set up to track 'origin/main'.
+
+$ git add -A
+
+$ git commit -m "Feat: git status/diff 수집(스테이징 우선, PR 은 base...HEAD) + Gemini REST 클라이언트(헤더 인증, 오류별 원인·힌트, 호출 수 집계)"
+[main 5dfbe6b] Feat: git status/diff 수집(스테이징 우선, PR 은 base...HEAD) + Gemini REST 클라이언트(헤더 인증, 오류별 원인·힌트, 호출 수 집계)
+ 4 files changed, 455 insertions(+)
+ create mode 100644 gitgen/gitinfo.py
+ create mode 100644 gitgen/llm.py
+ create mode 100644 tests/support.py
+ create mode 100644 tests/test_gitinfo.py
+
+$ git add -A
+
+$ git commit -m "Feat: 안전 모드 - 민감 파일 제외, 정규식 마스킹(키·토큰·이메일·전화번호), 전송 한도 10파일/200줄"
+[main 15547c0] Feat: 안전 모드 - 민감 파일 제외, 정규식 마스킹(키·토큰·이메일·전화번호), 전송 한도 10파일/200줄
+ 2 files changed, 199 insertions(+)
+ create mode 100644 gitgen/safety.py
+ create mode 100644 tests/test_safety.py
+
+$ git add -A
+
+$ git commit -m "Feat: 프롬프트 설계(JSON 스키마) + 출력 검증(제목 72/80자, Why/What/How to Test)·후처리 + 구획 출력"
+[main 6b7e7e4] Feat: 프롬프트 설계(JSON 스키마) + 출력 검증(제목 72/80자, Why/What/How to Test)·후처리 + 구획 출력
+ 4 files changed, 313 insertions(+)
+ create mode 100644 gitgen/prompts.py
+ create mode 100644 gitgen/render.py
+ create mode 100644 gitgen/validate.py
+ create mode 100644 tests/test_validate.py
+
+$ git add -A
+
+$ git commit -m "Feat: commit / pr 명령(main.py 진입점) - 단일 실행 자동화 흐름, 형식 위반 시 1회 재생성, dry-run·save·옵션(-model -temperature -max-tokens)"
+[main 803b442] Feat: commit / pr 명령(main.py 진입점) - 단일 실행 자동화 흐름, 형식 위반 시 1회 재생성, dry-run·save·옵션(-model -temperature -max-tokens)
+ 4 files changed, 423 insertions(+)
+ create mode 100644 gitgen/__main__.py
+ create mode 100644 gitgen/cli.py
+ create mode 100644 main.py
+ create mode 100644 tests/test_cli.py
+
+$ git checkout -b feature/team-convention
+Switched to a new branch 'feature/team-convention'
+
+$ git add -A
+
+$ git commit -m "Feat(보너스): 이전 미션 저장소 커밋 스타일을 분석한 팀 컨벤션(.ai-gitgen.json 형식) 추가"
+[feature/team-convention 0adc94f] Feat(보너스): 이전 미션 저장소 커밋 스타일을 분석한 팀 컨벤션(.ai-gitgen.json 형식) 추가
+ 1 file changed, 32 insertions(+)
+ create mode 100644 conventions/codyssey.json
+
+$ git push --force -u origin feature/team-convention
+To https://github.com/ignim-H/codyssey-ai-gitgen.git
+ + 77caa70...0adc94f feature/team-convention -> feature/team-convention (forced update)
+branch 'feature/team-convention' set up to track 'origin/feature/team-convention'.
+
+$ git checkout main
+Switched to branch 'main'
+Your branch is ahead of 'origin/main' by 4 commits.
+  (use "git push" to publish your local commits)
+
+$ git merge --no-ff feature/team-convention -m "Merge: feature/team-convention 브랜치 병합 (팀 컨벤션 파일)"
+Merge made by the 'ort' strategy.
+ conventions/codyssey.json | 32 ++++++++++++++++++++++++++++++++
+ 1 file changed, 32 insertions(+)
+ create mode 100644 conventions/codyssey.json
+
+$ git add -A
+
+$ git commit -m "Docs: README (설치·API 키 설정·사용 예시·흐름·파라미터·프롬프트 설계·검증 규칙·안전 모드·비용 주의) + 실행 기록 스크립트"
+[main a347d04] Docs: README (설치·API 키 설정·사용 예시·흐름·파라미터·프롬프트 설계·검증 규칙·안전 모드·비용 주의) + 실행 기록 스크립트
+ 2 files changed, 503 insertions(+), 12 deletions(-)
+ create mode 100644 scripts/demo.py
+
+$ git push --force origin main
+To https://github.com/ignim-H/codyssey-ai-gitgen.git
+   d263755..a347d04  main -> main
+

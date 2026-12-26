@@ -103,7 +103,78 @@ python main.py commit --dry-run --show-prompt   # AI 를 부르지 않고 보낼
 아래는 실제 API로 실행한 결과에서 옮겼습니다. 전체는 [docs/run-examples.md](docs/run-examples.md)에 있습니다.
 
 <!-- EXAMPLES:START -->
-(실제 실행 후 채워짐)
+**커밋 메시지 생성**
+
+````text
+$ python main.py commit --why "구두점이 붙은 단어를 따로 세는 버그가 있었고, 자주 나온 단어도 보고 싶었다"
+[INFO] Git status 수집 완료: 2개 파일 변경 감지 (staged)
+[INFO] Git diff 수집 완료: 59줄
+[SAFE] 안전 모드 ON: 마스킹 0건, 민감 파일 제외 0개, diff 59줄 → 59줄 전송
+[INFO] 컨벤션: 기본 (Conventional Commits) [내장 기본값]
+[INFO] AI API 요청 중... (model=gemini-3.5-flash-lite, temperature=0.3, max_tokens=1024)
+[INFO] AI API 호출 1회째 응답 (finishReason=STOP) - 규칙 위반 0건
+[DONE] 커밋 메시지 생성 완료 - API 호출 1회, 모델 gemini-3.5-flash-lite, 입력 1058 / 출력 203 토큰, 1.4초
+
+============================================================
+ 변경 요약
+============================================================
+- 정규식을 이용해 구두점을 제외한 단어 개수를 세도록 count_words 함수를 수정함
+- 가장 많이 나온 단어를 반환하는 top_words 함수를 추가함
+- 단어 카운트 기능 검증을 위한 테스트 코드를 추가함
+
+--- Commit Message -----------------------------------------
+fix: 구두점 제외 단어 계수 및 상위 빈도 단어 추출 기능 추가
+
+- wordcount.py에서 정규식 패턴을 적용하여 구두점이 포함된 단어가 잘못 카운트되는 문제를 수정
+- wordcount.py에 빈도가 높은 상위 단어 n개를 반환하는 top_words 함수와 관련 출력 로직을 추가
+- test_wordcount.py를 새로 추가하여 count_words와 top_words의 동작을 검증함
+------------------------------------------------------------
+
+[검증] 제목 37자 (권장 50 / 최대 72) ✓ / 본문 불릿 3개 (1~4) ✓
+
+* AI 초안입니다. 내용이 실제 변경과 맞는지 검토한 뒤 사용하세요.
+(종료 코드 0)
+````
+
+**PR 제목/본문 생성**
+
+````text
+$ python main.py pr --base main
+[INFO] 현재 브랜치: feature/top-words-limit (기준: main)
+[INFO] Git status 수집 완료: 2개 파일 변경 감지 (branch:main...HEAD)
+[INFO] Git diff 수집 완료: 29줄
+[SAFE] 안전 모드 ON: 마스킹 0건, 민감 파일 제외 0개, diff 29줄 → 29줄 전송
+[INFO] 컨벤션: 기본 (Conventional Commits) [내장 기본값]
+[INFO] AI API 요청 중... (model=gemini-3.5-flash-lite, temperature=0.3, max_tokens=2048)
+[INFO] AI API 호출 1회째 응답 (finishReason=STOP) - 규칙 위반 0건
+[DONE] PR 초안 생성 완료 - API 호출 1회, 모델 gemini-3.5-flash-lite, 입력 749 / 출력 225 토큰, 1.5초
+
+============================================================
+ 변경 요약
+============================================================
+- 상위 빈도 단어 출력을 조절할 수 있도록 제한 개수 인자를 추가했다.
+
+--- PR Title -----------------------------------------------
+feat: 상위 빈도 단어 출력 개수 제한 기능 추가
+
+--- PR Body ------------------------------------------------
+## Why
+- 표준 입력의 단어 수뿐만 아니라 자주 나온 단어를 확인하는 기능을 확장하기 위함이다.
+
+## What
+- wordcount.py에서 sys.argv를 통해 상위 단어 개수 인자 n을 입력받도록 수정했다.
+- wordcount.py의 top_words 함수 호출 시 인자 n을 전달하도록 변경했다.
+- README.md에 상위 5개 단어를 출력하는 사용 예시를 추가했다.
+
+## How to Test
+- echo "a b a" | python wordcount.py 5 명령어를 실행하여 상위 빈도 단어 출력 개수가 반영되는지 확인한다.
+------------------------------------------------------------
+
+[검증] PR 제목 29자 (최대 80) ✓ / ## Why 불릿 1개 ✓ / ## What 불릿 3개 ✓ / ## How to Test 불릿 1개 ✓
+
+* AI 초안입니다. 내용이 실제 변경과 맞는지 검토한 뒤 사용하세요.
+(종료 코드 0)
+````
 <!-- EXAMPLES:END -->
 
 **오류 상황** (원인 + 해결 힌트, 스택트레이스 없음)
@@ -260,7 +331,8 @@ python -m unittest discover -s tests -v     # 진짜 API 를 부르지 않음 (�
 ```
 
 <!-- TESTS:START -->
-(실행 후 채워짐)
+**36개 테스트 통과** (26.637초) · Python 3.10.4 · Windows 10.0.22631 · 결과 원문: [docs/test_result.log](docs/test_result.log)  
+개발 중 Python 3.10 과 3.13 에서도 같은 테스트 통과, `mypy --strict` 통과.
 <!-- TESTS:END -->
 
 테스트는 **진짜 키와 네트워크 없이** 돌아갑니다. 테스트 안에서 HTTP 서버를 띄워 Gemini 응답을 흉내 냅니다. 이 가짜 서버로 아래를 확인합니다.

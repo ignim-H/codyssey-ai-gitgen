@@ -1,0 +1,65 @@
+$ python -m unittest discover -s tests -v
+# Python 3.10.4 · Windows 10.0.22631
+
+test_api_errors_have_cause_and_hint (test_cli.CommitTest) ... ok
+test_commit_happy_path_one_call (test_cli.CommitTest) ... ok
+test_dry_run_calls_nothing_and_masks (test_cli.CommitTest) ... ok
+test_invalid_output_is_regenerated_once (test_cli.CommitTest) ... ok
+test_max_tokens_empty_output (test_cli.CommitTest) ... ok
+test_missing_key (test_cli.CommitTest) ... ok
+test_network_error_and_timeout (test_cli.CommitTest) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52056)
+Traceback (most recent call last):
+  File "C:\Users\CEO\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 316, in _handle_request_noblock
+    self.process_request(request, client_address)
+  File "C:\Users\CEO\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 347, in process_request
+    self.finish_request(request, client_address)
+  File "C:\Users\CEO\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "C:\Users\CEO\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 747, in __init__
+    self.handle()
+  File "C:\Users\CEO\AppData\Local\Programs\Python\Python310\lib\http\server.py", line 425, in handle
+    self.handle_one_request()
+  File "C:\Users\CEO\AppData\Local\Programs\Python\Python310\lib\http\server.py", line 413, in handle_one_request
+    method()
+  File "C:\Users\CEO\Documents\codyssey-ai-gitgen\tests\support.py", line 57, in do_POST
+    self.wfile.write(raw)
+  File "C:\Users\CEO\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 826, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] 현재 연결은 사용자의 호스트 시스템의 소프트웨어의 의해 중단되었습니다
+----------------------------------------
+ok
+test_no_changes (test_cli.CommitTest) ... ok
+test_no_retry_polishes_instead (test_cli.CommitTest) ... ok
+test_not_root (test_cli.CommitTest) ... ok
+test_options_change_request (test_cli.CommitTest) ... ok
+test_safe_mode_off_sends_raw (test_cli.CommitTest) ... ok
+test_save_for_git_commit_F (test_cli.CommitTest) ... ok
+test_truncated_json_at_max_tokens (test_cli.CommitTest) ... ok
+test_usage_errors (test_cli.CommitTest) ... ok
+test_convention_file (test_cli.PrTest) ... ok
+test_pr_missing_section_regenerated (test_cli.PrTest) ... ok
+test_pr_template (test_cli.PrTest) ... ok
+test_empty (test_gitinfo.CollectTest) ... ok
+test_must_run_at_root (test_gitinfo.CollectTest) ... ok
+test_pr_diff_against_base (test_gitinfo.CollectTest) ... ok
+test_staged_changes_win_over_working (test_gitinfo.CollectTest) ... ok
+test_working_changes_and_untracked (test_gitinfo.CollectTest) ... ok
+test_no_commits_yet (test_gitinfo.StatusParseTest) ... ok
+test_parse (test_gitinfo.StatusParseTest) ... ok
+test_bad_regex_in_config_is_reported (test_safety.SafetyTest) ... ok
+test_config_extends_and_disables_patterns (test_safety.SafetyTest) ... ok
+test_line_and_file_limits (test_safety.SafetyTest) ... ok
+test_masks_secrets_and_personal_info (test_safety.SafetyTest) ... ok
+test_off_sends_as_is (test_safety.SafetyTest) ... ok
+test_commit_rules (test_validate.ValidateTest) ... ok
+test_cut_keeps_words (test_validate.ValidateTest) ... ok
+test_good_commit (test_validate.ValidateTest) ... ok
+test_parse_json_with_fence (test_validate.ValidateTest) ... ok
+test_pr_sections (test_validate.ValidateTest) ... ok
+test_warn_over_50 (test_validate.ValidateTest) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 26.637s
+
+OK
