@@ -37,6 +37,13 @@ class ValidateTest(unittest.TestCase):
         self.assertEqual(errors, ["PR 본문 'What' 섹션에 불릿이 없음"])
         self.assertEqual(polish(d, C).sections["What"], ["(검토 필요: 직접 채워 주세요)"])
 
+    def test_pr_extra_section_required(self):
+        conv = Convention(pr_extra_sections=["Checklist"])
+        d = to_draft("pr", {"summary": ["s"], "title": "feat: x", "why": ["a"], "what": ["b"], "how_to_test": ["c"], "extra": []}, conv)
+        errors, _ = problems(d, conv)
+        self.assertEqual(errors, ["PR 본문 'Checklist' 섹션에 불릿이 없음"])
+        self.assertEqual(polish(d, conv).sections["Checklist"], ["(검토 필요: 직접 채워 주세요)"])
+
     def test_parse_json_with_fence(self):
         self.assertEqual(parse_json('```json\n{"a": 1}\n```'), {"a": 1})
         with self.assertRaises(ValueError):

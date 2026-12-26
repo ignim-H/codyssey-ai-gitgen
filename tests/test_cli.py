@@ -117,12 +117,41 @@ class CommitTest(RepoTest):
         self.change()
         for reply, hint in cases:
             with self.subTest(status=reply[0]):
-                self.fake.replies = [reply]
+                self.fake.replies = [reply] * 3          # 429/503 은 2번 더 보내므로 같은 오류를 3번 준비
                 code, _, err = self.cli("commit")
                 self.assertEqual(code, 5)
                 self.assertIn(f"HTTP {reply[0]}", err)
                 self.assertIn(hint, err)
                 self.assertNotIn("Traceback", err)
+
+    def test_busy_server_is_retried_then_succeeds(self):
+        self.change()
+        busy = (503, {"error": {"code": 503, "message": "This model is currently experiencing high demand.", "status": "UNAVAILABLE"}})
+        self.fake.replies = [busy, gemini_reply(GOOD_COMMIT)]
+        code, out, err = self.cli("commit")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(self.fake.requests), 2)
+        self.assertIn("[WARN] AI 서버가 바쁩니다 (HTTP 503)", err)
+        self.assertIn("API 호출 1회", out)
+        self.assertIn("서버 과부하로 1번 다시 보냄", out)
+
+    def test_busy_server_gives_up_after_two_retries(self):
+        self.change()
+        busy = (503, {"error": {"code": 503, "message": "overloaded", "status": "UNAVAILABLE"}})
+        self.fake.replies = [busy, busy, busy, gemini_reply(GOOD_COMMIT)]
+        code, _, err = self.cli("commit")
+        self.assertEqual(code, 5)
+        self.assertEqual(len(self.fake.requests), 3)     # 처음 1번 + 재시도 2번, 그 이상은 보내지 않음
+        self.assertEqual(err.count("[WARN]"), 2)
+        self.assertIn("자동 재시도(2번)도 실패", err)
+
+    def test_non_busy_error_is_not_retried(self):
+        self.change()
+        self.fake.replies = [(404, {"error": {"code": 404, "message": "models/x is not found", "status": "NOT_FOUND"}})] * 2
+        code, _, err = self.cli("commit")
+        self.assertEqual(code, 5)
+        self.assertEqual(len(self.fake.requests), 1)
+        self.assertNotIn("[WARN]", err)
 
     def test_max_tokens_empty_output(self):
         self.change()
@@ -187,6 +216,18 @@ class PrTest(RepoTest):
         self.assertEqual(code, 0)
         self.assertEqual(len(self.fake.requests), 2)
         self.assertIn("'How to Test' 섹션에 불릿이 없음", out)
+
+    def test_empty_extra_section_is_regenerated(self):
+        self.write(".ai-gitgen.json", json.dumps({"name": "팀 컨벤션", "commit": {"types": ["Feat", "Fix"]},
+                                                  "pr": {"extra_sections": ["Checklist"]}}, ensure_ascii=False))
+        empty = dict(GOOD_PR, title="Feat: greet 추가", extra=[])
+        fixed = dict(GOOD_PR, title="Feat: greet 추가", extra=["테스트 통과 확인"])
+        self.fake.replies = [gemini_reply(empty), gemini_reply(fixed)]
+        code, out, _ = self.cli("pr")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(self.fake.requests), 2)
+        self.assertIn("'Checklist' 섹션에 불릿이 없음", out)
+        self.assertIn("## Checklist\n- 테스트 통과 확인", out)
 
     def test_convention_file(self):
         self.write(".ai-gitgen.json", json.dumps({"name": "팀 컨벤션", "commit": {"types": ["Feat", "Fix", "Docs"], "format": "<Type>: <요약>"},

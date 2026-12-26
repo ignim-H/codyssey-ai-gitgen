@@ -3,6 +3,7 @@
 요청 구성 → 전송 → 응답 처리 → 예외 대응을 한 클래스에 모았다.
   - 키는 환경변수에서만 읽고, 헤더(x-goog-api-key)로 보낸다 (URL 에 넣지 않아 로그·기록에 남지 않음)
   - 호출 횟수를 세고 한도(max_calls)를 넘으면 더 부르지 않는다 → 비용 폭주 방지
+  - 서버가 바쁠 때(HTTP 503/429)는 정해진 간격으로 최대 2번만 다시 보낸다 (BUSY_WAITS). 무한 재시도는 하지 않는다
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import socket
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -21,6 +23,8 @@ from gitgen.config import API_KEY_ENV
 from gitgen.errors import ApiError, ApiKeyMissing
 
 API_BASE = os.environ.get("GITGEN_API_BASE", "https://generativelanguage.googleapis.com")
+BUSY_CODES = (429, 503)          # 서버 과부하·분당 한도: 잠깐 기다리면 풀리는 경우가 많다
+BUSY_WAITS = (5.0, 15.0)         # 재시도 전 대기(초). 2번까지만 → 최악의 경우 20초 더 기다리고 원인·힌트와 함께 멈춤
 
 
 def read_api_key() -> str:
@@ -43,6 +47,7 @@ class Usage:
     thought_tokens: int = 0
     model_version: str = ""
     seconds: float = 0.0
+    busy_retries: int = 0     # 과부하(503/429)로 다시 보낸 횟수. 실패 응답이라 생성 결과·토큰은 없다
 
 
 @dataclass(slots=True)
@@ -94,10 +99,19 @@ class GeminiClient:
         self.usage.calls += 1
         start = time.perf_counter()
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            raise self._http_error(e) from None
+            for attempt in range(len(BUSY_WAITS) + 1):
+                try:
+                    with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                    break
+                except urllib.error.HTTPError as e:
+                    if e.code not in BUSY_CODES or attempt == len(BUSY_WAITS):
+                        raise self._http_error(e) from None
+                    wait = BUSY_WAITS[attempt]
+                    self.usage.busy_retries += 1
+                    print(f"[WARN] AI 서버가 바쁩니다 (HTTP {e.code}) - {wait:.0f}초 뒤 같은 요청을 다시 보냅니다 "
+                          f"({attempt + 1}/{len(BUSY_WAITS)})", file=sys.stderr, flush=True)
+                    time.sleep(wait)
         except (socket.timeout, TimeoutError):
             raise ApiError(f"{self.timeout:.0f}초 동안 응답이 없어 중단했습니다 (타임아웃).", "네트워크 상태를 확인하거나 --timeout 을 늘려 다시 실행하세요.") from None
         except urllib.error.URLError as e:
@@ -139,9 +153,9 @@ class GeminiClient:
             401: "인증 실패: API 키가 틀렸거나 폐기되었습니다. 발급 화면에서 키를 확인하세요.",
             403: "권한 문제: 키에 이 API 사용 권한이 없거나, 지역·프로젝트 설정으로 막혔습니다.",
             404: "모델 이름을 찾을 수 없습니다. --model 값을 확인하세요 (예: gemini-3.5-flash-lite).",
-            429: "호출 한도 초과(무료 등급의 분당/일일 한도). 잠시 기다린 뒤 다시 실행하세요.",
+            429: "호출 한도 초과(무료 등급의 분당/일일 한도). 자동 재시도(2번)도 실패했습니다. 잠시 기다린 뒤 다시 실행하세요.",
             500: "AI 서버 내부 오류입니다. 잠시 뒤 다시 실행하세요.",
-            503: "AI 서버가 바쁩니다(과부하). 잠시 뒤 다시 실행하거나 다른 모델을 쓰세요.",
+            503: "AI 서버가 바쁩니다(과부하). 자동 재시도(2번)도 실패했습니다. 잠시 뒤 다시 실행하거나 --model 로 다른 모델을 쓰세요.",
         }
         if e.code == 400 and "API key" in str(message):
             hint = "API 키가 올바르지 않습니다. 환경변수 AI_API_KEY 값을 확인하고, 노출된 키라면 폐기 후 새로 발급하세요."

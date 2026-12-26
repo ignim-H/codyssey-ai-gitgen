@@ -84,8 +84,11 @@ class RepoTest(unittest.TestCase):
         self.env.start()
         self.base = mock.patch("gitgen.llm.API_BASE", self.fake.url)
         self.base.start()
+        self.waits = mock.patch("gitgen.llm.BUSY_WAITS", (0.0, 0.0))   # 테스트에서는 재시도 대기 없이
+        self.waits.start()
 
     def tearDown(self) -> None:
+        self.waits.stop()
         self.base.stop()
         self.env.stop()
         self.fake.close()

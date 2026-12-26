@@ -79,7 +79,7 @@ def problems(d: Draft, conv: Convention) -> tuple[list[str], list[str]]:
     else:
         if len(d.title) > conv.pr_title_max:
             errors.append(f"PR 제목 {len(d.title)}자 → 최대 {conv.pr_title_max}자")
-        for name in conv.pr_sections:
+        for name in conv.pr_sections + conv.pr_extra_sections[:1]:   # 컨벤션의 추가 섹션(예: Checklist)도 비면 안 됨
             if not d.sections.get(name):
                 errors.append(f"PR 본문 '{name}' 섹션에 불릿이 없음")
     if not d.summary:
@@ -117,7 +117,7 @@ def polish(d: Draft, conv: Convention) -> Draft:
         if len(d.title) > conv.pr_title_max:
             d.notes.append(f"PR 제목을 {conv.pr_title_max}자로 줄였습니다 (원래 {len(d.title)}자)")
             d.title = cut(d.title, conv.pr_title_max)
-        for name in conv.pr_sections:
+        for name in conv.pr_sections + conv.pr_extra_sections[:1]:
             if not d.sections.get(name):
                 d.notes.append(f"'{name}' 섹션이 비어 검토 필요 표시를 넣었습니다")
                 d.sections[name] = ["(검토 필요: 직접 채워 주세요)"]

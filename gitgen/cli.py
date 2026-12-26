@@ -166,7 +166,8 @@ def run(args: argparse.Namespace) -> int:
         draft = polish(draft, conv)
     u = client.usage
     print(f"[DONE] {'커밋 메시지' if args.command == 'commit' else 'PR 초안'} 생성 완료 - API 호출 {u.calls}회, "
-          f"모델 {u.model_version}, 입력 {u.prompt_tokens} / 출력 {u.output_tokens} 토큰, {u.seconds:.1f}초")
+          f"모델 {u.model_version}, 입력 {u.prompt_tokens} / 출력 {u.output_tokens} 토큰, {u.seconds:.1f}초"
+          + (f" (서버 과부하로 {u.busy_retries}번 다시 보냄)" if u.busy_retries else ""))
 
     # 5) 출력
     print(render(draft, conv))
