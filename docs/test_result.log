@@ -2,13 +2,15 @@ $ python -m unittest discover -s tests -v
 # Python 3.10.4 · Windows 10.0.22631
 
 test_api_errors_have_cause_and_hint (test_cli.CommitTest) ... ok
+test_busy_server_gives_up_after_two_retries (test_cli.CommitTest) ... ok
+test_busy_server_is_retried_then_succeeds (test_cli.CommitTest) ... ok
 test_commit_happy_path_one_call (test_cli.CommitTest) ... ok
 test_dry_run_calls_nothing_and_masks (test_cli.CommitTest) ... ok
 test_invalid_output_is_regenerated_once (test_cli.CommitTest) ... ok
 test_max_tokens_empty_output (test_cli.CommitTest) ... ok
 test_missing_key (test_cli.CommitTest) ... ok
 test_network_error_and_timeout (test_cli.CommitTest) ... ----------------------------------------
-Exception occurred during processing of request from ('127.0.0.1', 52056)
+Exception occurred during processing of request from ('127.0.0.1', 54017)
 Traceback (most recent call last):
   File "C:\Users\CEO\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 316, in _handle_request_noblock
     self.process_request(request, client_address)
@@ -31,6 +33,7 @@ ConnectionAbortedError: [WinError 10053] 현재 연결은 사용자의 호스트
 ok
 test_no_changes (test_cli.CommitTest) ... ok
 test_no_retry_polishes_instead (test_cli.CommitTest) ... ok
+test_non_busy_error_is_not_retried (test_cli.CommitTest) ... ok
 test_not_root (test_cli.CommitTest) ... ok
 test_options_change_request (test_cli.CommitTest) ... ok
 test_safe_mode_off_sends_raw (test_cli.CommitTest) ... ok
@@ -38,6 +41,7 @@ test_save_for_git_commit_F (test_cli.CommitTest) ... ok
 test_truncated_json_at_max_tokens (test_cli.CommitTest) ... ok
 test_usage_errors (test_cli.CommitTest) ... ok
 test_convention_file (test_cli.PrTest) ... ok
+test_empty_extra_section_is_regenerated (test_cli.PrTest) ... ok
 test_pr_missing_section_regenerated (test_cli.PrTest) ... ok
 test_pr_template (test_cli.PrTest) ... ok
 test_empty (test_gitinfo.CollectTest) ... ok
@@ -56,10 +60,11 @@ test_commit_rules (test_validate.ValidateTest) ... ok
 test_cut_keeps_words (test_validate.ValidateTest) ... ok
 test_good_commit (test_validate.ValidateTest) ... ok
 test_parse_json_with_fence (test_validate.ValidateTest) ... ok
+test_pr_extra_section_required (test_validate.ValidateTest) ... ok
 test_pr_sections (test_validate.ValidateTest) ... ok
 test_warn_over_50 (test_validate.ValidateTest) ... ok
 
 ----------------------------------------------------------------------
-Ran 36 tests in 26.637s
+Ran 41 tests in 33.084s
 
 OK
